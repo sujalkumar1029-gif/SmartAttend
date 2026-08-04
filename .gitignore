@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+instance/
+smartattend.db
+uploads/
+test_output/
+*.pt
+.env
+error_log.txt
