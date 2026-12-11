@@ -7,3 +7,5 @@ test_output/
 *.pt
 .env
 error_log.txt
+.venv/
+venv/
