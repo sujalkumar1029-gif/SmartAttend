@@ -108,11 +108,15 @@ python download_models.py        # YOLOv8m + FaceNet, cached locally
 python app.py                    # http://localhost:5000
 ```
 
-The database, tables, and a master admin are created on first boot. **Change the seeded credentials before exposing the app to anything.** Set a real secret too:
+The database, tables, and the first admin account are created on first boot. There is **no default password**: either set one explicitly, or the app generates a strong password and prints it once to the console.
 
 ```bash
-export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+export ADMIN_USERNAME="admin"                     # optional, defaults to "admin"
+export ADMIN_EMAIL="admin@your-domain.tld"        # optional
+export ADMIN_PASSWORD="$(python -c 'import secrets; print(secrets.token_hex(16))')"
 ```
+
+If `ADMIN_PASSWORD` is omitted, the generated password appears once in the startup output — copy it then, because it is not stored anywhere. `SECRET_KEY` is handled the same way: set it in production, otherwise a random key is generated and persisted to `instance/secret_key` with `0600` permissions.
 
 ### Docker
 
@@ -120,6 +124,7 @@ export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
 docker build -t smartattend .
 docker run -p 5000:5000 \
   -e SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')" \
+  -e ADMIN_PASSWORD="change-me-before-first-boot" \
   -v "$PWD/instance:/app/instance" \
   -v "$PWD/uploads:/app/uploads" \
   smartattend
@@ -131,7 +136,11 @@ Mount both volumes or the database and every uploaded photo disappear with the c
 
 | Variable | Default | Notes |
 |---|---|---|
-| `SECRET_KEY` | dev fallback | **Must** be set in production |
+| `SECRET_KEY` | generated, persisted to `instance/secret_key` | **Set it explicitly in production** |
+| `ADMIN_USERNAME` | `admin` | Bootstrap account, created only when the users table is empty |
+| `ADMIN_EMAIL` | `admin@smartattend.local` | Bootstrap account email |
+| `ADMIN_NAME` | `System Administrator` | Display name |
+| `ADMIN_PASSWORD` | random, printed once | If unset, the generated password is shown on first boot and never stored |
 | `SQLALCHEMY_DATABASE_URI` | `sqlite:///smartattend.db` | Swap for Postgres in `config.py` if you need concurrency |
 | `UPLOAD_FOLDER` | `./uploads` | Per-session subfolders |
 | `MAX_CONTENT_LENGTH` | 16 MB | Per request |
@@ -152,7 +161,7 @@ These are engineering thresholds, not a peer-reviewed benchmark. There is no lab
 - **No liveness check.** A printed photo of a student can pass. Treat this as attendance *assistance*, not proof.
 - **Image quality dominates.** Blur, severe backlight, masks, and faces turned away will produce absences; deep scan helps, it does not fix physics.
 - **SQLite.** Fine for a department, wrong for a campus. Single writer, and the AI work runs in the request.
-- **Seeded admin credentials** exist in code for first-run convenience and must be rotated or removed before any real deployment.
+- **Bootstrap account only.** The admin is created only when the users table is empty; there is no self-service password rotation or user-management UI for it yet. Reset it with `python reset_admin.py --yes` and the `ADMIN_*` variables.
 - **No automated tests for the AI path.** `test_accuracy.py` is a manual harness that writes annotated images and crops for inspection.
 
 ## Roadmap
