@@ -3,6 +3,7 @@ from config import Config
 from extensions import db, login_manager
 from flask_login import current_user
 import os
+import secrets
 
 def create_app():
     app = Flask(__name__)
@@ -50,21 +51,54 @@ def create_app():
 
     return app
 
+def get_bootstrap_credentials():
+    """Resolve the first-run admin account.
+
+    ADMIN_USERNAME / ADMIN_EMAIL / ADMIN_NAME shape the account.
+    ADMIN_PASSWORD sets the password. Without it we generate a random one and
+    print it once — there is no shared default password to forget to rotate.
+    """
+    username = (os.environ.get('ADMIN_USERNAME') or 'admin').strip()
+    email = (os.environ.get('ADMIN_EMAIL') or 'admin@smartattend.local').strip()
+    name = (os.environ.get('ADMIN_NAME') or 'System Administrator').strip()
+    password = os.environ.get('ADMIN_PASSWORD')
+    generated = False
+
+    if not password:
+        password = secrets.token_urlsafe(18)
+        generated = True
+
+    return username, email, name, password, generated
+
+
 def seed_demo_data():
     from models import User
-    
+
     if User.query.first():
         return
 
-    # Seed the strict master admin account
-    admin = User(username='utkarshyadav29', name='Admin User', role='admin',
-                 email='admin@smartattend.edu', department='Administration', employee_id='ADM001', is_active_account=True)
-    admin.set_password('Rgi@best')
-    
-    from extensions import db
+    username, email, name, password, generated = get_bootstrap_credentials()
+
+    admin = User(username=username, name=name, role='admin',
+                 email=email, department='Administration',
+                 employee_id='ADM001', is_active_account=True)
+    admin.set_password(password)
+
     db.session.add(admin)
     db.session.commit()
-    print("✅ System initialized securely with master admin.")
+
+    if generated:
+        print("=" * 66)
+        print(" FIRST-RUN ADMIN — this password is shown once and not stored")
+        print(f"   username: {username}")
+        print(f"   password: {password}")
+        print(" Set ADMIN_USERNAME / ADMIN_EMAIL / ADMIN_PASSWORD before the")
+        print(" first boot to control it instead.")
+        print("=" * 66)
+    else:
+        print(f"First-run admin '{username}' created from ADMIN_PASSWORD.")
+        if len(password) < 12:
+            print("[WARN] ADMIN_PASSWORD is shorter than 12 characters.")
 
 if __name__ == '__main__':
     app = create_app()
