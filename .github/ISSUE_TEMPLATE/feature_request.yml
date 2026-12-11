@@ -1,0 +1,38 @@
+name: Feature request
+description: Propose a capability or an improvement
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Describe the situation, not the solution. Who is stuck, and where?
+      placeholder: A teacher with two sections can't tell which enrolled photos belong to which division.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      placeholder: Filter the student list by division and show photo counts per student.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What else did you try or rule out?
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - UI only
+        - Backend / data model
+        - AI pipeline
+        - Ops / deployment
+        - Docs
