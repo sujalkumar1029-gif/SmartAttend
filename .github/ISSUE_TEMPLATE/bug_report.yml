@@ -1,0 +1,58 @@
+name: Bug report
+description: Detection, matching, attendance, or UI is doing the wrong thing
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please don't paste photos of real students — use a cropped or synthetic sample.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+      placeholder: The roll marked 4 of 30 students present, but all 30 were in frame.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Enroll a student with 3 photos
+        2. Upload a 4000px wide classroom photo
+        3. Click "Process"
+        4. See ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Face detection (YOLO)
+        - Face encoding / matching
+        - Attendance records
+        - Auth / roles / approvals
+        - Reports and exports
+        - Setup / dependencies
+        - Other
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS, Python version, CPU/GPU, normal scan or deep scan"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or traceback
+      description: Server console output helps more than a screenshot.
+      render: shell

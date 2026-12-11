@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Byte-compile every Python file
+        run: python -m compileall -q app.py config.py extensions.py models.py routes ai
+
+  app-factory:
+    name: App factory smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install web dependencies (AI stack excluded on purpose)
+        run: |
+          python -m pip install --upgrade pip
+          pip install \
+            flask==3.0.0 \
+            flask-sqlalchemy==3.1.1 \
+            flask-login==0.6.3 \
+            flask-wtf==1.2.1 \
+            werkzeug==3.0.1 \
+            pandas \
+            pillow
+      - name: Boot the app and assert the blueprints registered
+        run: |
+          python - <<'PY'
+          from app import create_app
+
+          app = create_app()
+          rules = {str(r) for r in app.url_map.iter_rules()}
+
+          expected = {
+              "/auth/login",
+              "/admin/dashboard",
+              "/teacher/dashboard",
+              "/teacher/mark-attendance",
+          }
+          missing = expected - rules
+          assert not missing, f"missing routes: {sorted(missing)}"
+          assert len(rules) >= 40, f"only {len(rules)} routes registered"
+          print(f"OK — {len(rules)} routes registered")
+          PY
