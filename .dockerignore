@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.py[cod]
+instance
+uploads
+test_output
+*.pt
+.env
+error_log.txt
+smartattend.db
+.idea
+.vscode
