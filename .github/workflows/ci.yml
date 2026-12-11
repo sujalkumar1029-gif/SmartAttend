@@ -42,6 +42,10 @@ jobs:
             pandas \
             pillow
       - name: Boot the app and assert the blueprints registered
+        env:
+          SECRET_KEY: ci-secret-not-a-real-key
+          ADMIN_USERNAME: ci-admin
+          ADMIN_PASSWORD: ci-password-not-a-real-secret
         run: |
           python - <<'PY'
           from app import create_app
